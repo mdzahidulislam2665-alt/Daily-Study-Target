@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Daily Study Target - offline study planner">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Daily Study Target</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f33;--panel2:#1a2941;--text:#f4f7fb;--muted:#a8b5c8;--cyan:#21c7df;--purple:#9b78ff;--green:#36d399;--line:#293a55}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2b47 0,#0b1220 48%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;min-height:100vh}
+header{padding:22px 16px 14px;text-align:center}h1{margin:0;font-size:clamp(26px,7vw,38px);letter-spacing:.5px}header p{margin:6px 0;color:var(--muted);font-size:13px}
+.wrap{width:min(760px,100%);margin:auto;padding:0 14px 40px}.topgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 14px}.panel{background:linear-gradient(145deg,#17263d,#111c2e);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 10px 30px #0003}.small{font-size:12px;color:var(--muted)}.clock{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}.count{font-size:22px;font-weight:850;color:var(--cyan);margin-top:4px}.date{margin-top:4px;color:var(--muted);font-size:12px}
+.progressbox{margin-bottom:14px}.progresshead{display:flex;justify-content:space-between;gap:8px;align-items:center}.progress{height:10px;background:#26364d;border-radius:99px;overflow:hidden;margin-top:10px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .25s}
+h2{font-size:18px;margin:18px 2px 10px}.subject{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:8px 0}.subject.done{border-color:#237b69;background:#102a2a}.subject.done .sname{text-decoration:line-through;color:#9cb7b0}.sname{font-weight:750;font-size:16px}.duration{font-size:12px;color:var(--muted);margin-top:3px}.actions{display:flex;align-items:center;gap:8px}.check{width:42px;height:42px;border:1px solid #3a506c;border-radius:13px;background:#1b2c44;color:white;font-size:20px}.done .check{background:#168568;border-color:#168568}.del{border:0;background:transparent;color:#91a0b5;font-size:18px;padding:8px}.empty{color:var(--muted);text-align:center;padding:18px}
+button,input{font:inherit}.primary{border:0;border-radius:12px;background:linear-gradient(110deg,#168ca8,#6651c8);color:white;padding:12px 15px;font-weight:750}.secondary{border:1px solid #40536f;background:#1b2a40;color:var(--text);padding:10px 13px;border-radius:11px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.formrow{display:grid;grid-template-columns:1fr 105px;gap:8px;margin:10px 0}.field{width:100%;border:1px solid #3b4e69;background:#0e192a;color:white;padding:12px;border-radius:11px;min-width:0}.historyitem{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.muted{color:var(--muted)}.foot{text-align:center;color:#8494aa;font-size:11px;margin-top:24px}
+@media(max-width:390px){.topgrid{grid-template-columns:1fr}.subject{padding:11px}.sname{font-size:15px}}
+</style>
+</head>
+<body>
+<header><h1>📚 DAILY STUDY TARGET</h1><p>আজকের লক্ষ্য • প্রতিদিন একটু একটু করে এগিয়ে যাও</p></header>
+<main class="wrap">
+ <section class="topgrid">
+  <div class="panel"><div class="small">LIVE TIME & DATE</div><div class="clock" id="clock">--:--:--</div><div class="date" id="todayDate"></div></div>
+  <div class="panel"><div class="small">Dakhil Exam Countdown</div><div class="count" id="countdown">--</div><div class="date">১৪ মার্চ ২০২৭</div></div>
+ </section>
+ <section class="panel progressbox"><div class="progresshead"><strong>আজকের অগ্রগতি</strong><strong id="progressText">0 / 11</strong></div><div class="progress"><div class="bar" id="bar"></div></div><div class="date" id="progressSub">আজকের পড়া শুরু করো!</div></section>
+ <div class="progresshead"><h2>Today's Subjects</h2><span class="small" id="totalTime"></span></div>
+ <div id="subjects"></div>
+ <div class="toolbar"><button class="primary" id="showAdd">＋ Add Subject</button><button class="secondary" id="resetToday">Reset Today</button></div>
+ <section class="panel" id="addPanel" hidden><strong>নতুন বিষয় যোগ করো</strong><div class="formrow"><input class="field" id="newName" placeholder="Subject name"><input class="field" id="newMinutes" type="number" min="0" placeholder="Minutes"></div><button class="primary" id="addBtn">Add Subject</button> <button class="secondary" id="cancelAdd">Cancel</button></section>
+ <section class="panel" style="margin-top:18px"><div class="progresshead"><h2 style="margin:0">Study History</h2><button class="secondary" id="clearHistory">Clear</button></div><div id="history"></div></section>
+ <p class="foot">Works offline after first load • Your progress stays on this device</p>
+</main>
+<script>
+const DEFAULTS=[
+ {name:"পদার্থবিজ্ঞান",minutes:90},{name:"বাংলা ১ম পত্র + বাংলা ২য় পত্র",minutes:60},
+ {name:"জীববিজ্ঞান",minutes:90},{name:"রসায়ন",minutes:90},
+ {name:"English 1st Paper + English 2nd Paper",minutes:120},
+ {name:"সাধারণ গণিত",minutes:90},{name:"আরবি ১ম পত্র + আরবি ২য় পত্র",minutes:60},
+ {name:"উচ্চতর গণিত",minutes:60},{name:"আকাইদ ফিকাহ",minutes:0},
+ {name:"হাদীস শরীফ",minutes:0},{name:"কুরআন মাজীদ",minutes:0}
+];
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let data=JSON.parse(localStorage.getItem('dst-data')||'null')||{subjects:DEFAULTS.map((s,i)=>({...s,id:i+1})),checks:{},history:[]};
+function save(){localStorage.setItem('dst-data',JSON.stringify(data))}
+function checked(){if(data.checkDate!==today()){if(data.checkDate){const count=Object.values(data.checks||{}).filter(Boolean).length;data.history.unshift({date:data.checkDate,done:count,total:data.subjects.length});data.history=data.history.slice(0,45)}data.checkDate=today();data.checks={};save()}}
+function fmt(m){if(!m)return 'সময় নির্ধারণ করা হয়নি';let h=Math.floor(m/60),r=m%60;return (h?`${h} ঘণ্টা `:'')+(r?`${r} মিনিট`:'')}
+function render(){checked();let done=data.subjects.filter(s=>data.checks[s.id]).length;let total=data.subjects.length;let mins=data.subjects.reduce((a,s)=>a+s.minutes,0);$('progressText').textContent=`${done} / ${total}`;$('bar').style.width=(total?done/total*100:0)+'%';$('progressSub').textContent=done===total?'অসাধারণ! আজকের সব লক্ষ্য সম্পন্ন।':`${total-done}টি বিষয় বাকি আছে`;$('totalTime').textContent=`Target: ${fmt(mins)}`;
+$('subjects').innerHTML=data.subjects.map(s=>`<article class="subject ${data.checks[s.id]?'done':''}"><div><div class="sname">${escapeHtml(s.name)}</div><div class="duration" data-time="${s.id}" title="সময় পরিবর্তন করতে চাপ দাও">${fmt(s.minutes)} · সময় বদলাতে চাপ দাও</div></div><div class="actions"><button class="check" aria-label="Mark complete" data-check="${s.id}">${data.checks[s.id]?'✓':'○'}</button><button class="del" aria-label="Delete subject" data-del="${s.id}">×</button></div></article>`).join('');
+document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>{let id=b.dataset.check;data.checks[id]=!data.checks[id];save();render()});
+document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{let id=Number(b.dataset.time),sub=data.subjects.find(x=>x.id===id);let v=prompt('এই বিষয়ের পড়ার সময় কত মিনিট?',String(sub.minutes));if(v!==null&&v.trim()!==''&&Number(v)>=0){sub.minutes=Math.floor(Number(v));save();render()}});\ndocument.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{let id=Number(b.dataset.del);if(confirm('এই বিষয়টি মুছে ফেলবে?')){data.subjects=data.subjects.filter(s=>s.id!==id);delete data.checks[id];save();render()}});
+$('history').innerHTML=data.history.length?data.history.map(h=>`<div class="historyitem"><span>${h.date}</span><strong>${h.done} / ${h.total} completed</strong></div>`).join(''):'<div class="empty">এখনো কোনো history নেই। প্রতিদিনের অগ্রগতি এখানে জমা হবে।</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('showAdd').onclick=()=>{$('addPanel').hidden=false;$('newName').focus()};
+$('cancelAdd').onclick=()=>{$('addPanel').hidden=true};
+$('addBtn').onclick=()=>{let name=$('newName').value.trim(),minutes=Math.max(0,Number($('newMinutes').value)||0);if(!name){alert('বিষয়ের নাম লিখো');return}data.subjects.push({id:Date.now(),name,minutes});$('newName').value='';$('newMinutes').value='';$('addPanel').hidden=true;save();render()};
+$('resetToday').onclick=()=>{if(confirm('আজকের সব টিক চিহ্ন মুছে ফেলবে?')){data.checks={};save();render()}};
+$('clearHistory').onclick=()=>{if(confirm('সব history মুছে ফেলবে?')){data.history=[];save();render()}};
+function tick(){let d=new Date();$('clock').textContent=d.toLocaleTimeString('en-GB');$('todayDate').textContent=d.toLocaleDateString('bn-BD',{weekday:'long',year:'numeric',month:'long',day:'numeric'});let exam=new Date('2027-03-14T00:00:00');let diff=exam-new Date();let days=Math.max(0,Math.ceil(diff/86400000));$('countdown').textContent=diff<=0?'Exam Day!':`${days} Days Left`;checked()}
+tick();setInterval(tick,1000);render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
